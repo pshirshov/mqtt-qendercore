@@ -74,16 +74,19 @@ function getHeaders() {
         'Sec-Fetch-Mode': 'cors',
         'Sec-Fetch-Site': 'same-site',
         'Sec-GPC': '1',
-        'x-qc-client-seq': 'W.4.0',
     };
 }
 
 async function getToken(login, password) {
+    // /auth/login crashes server-side (500) when x-qc-client-seq is absent,
+    // but accepts any client version here. Protected routes use a separate
+    // mechanism (Upgrade required) and are happy to receive no header at all.
     const response = await fetch(`${API_URL}/auth/login`, {
         method: 'POST',
         headers: {
             ...getHeaders(),
             'Content-Type': 'application/x-www-form-urlencoded',
+            'x-qc-client-seq': 'W.5.0',
         },
         body: new URLSearchParams({
             username: login,

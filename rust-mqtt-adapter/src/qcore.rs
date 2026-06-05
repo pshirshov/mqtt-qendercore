@@ -51,10 +51,6 @@ impl QcoreClient {
             header_value("same-site")?,
         );
         headers.insert(HeaderName::from_static("sec-gpc"), header_value("1")?);
-        headers.insert(
-            HeaderName::from_static("x-qc-client-seq"),
-            header_value("W.4.0")?,
-        );
 
         let http = Client::builder()
             .user_agent(USER_AGENT)
@@ -130,10 +126,14 @@ impl QcoreClient {
     }
 
     fn fetch_new_token(&self) -> AppResult<String> {
+        // /auth/login crashes server-side (500) when x-qc-client-seq is absent,
+        // but accepts any client version here. Protected routes use a separate
+        // mechanism (Upgrade required) and are happy to receive no header at all.
         let url = format!("{}/auth/login", self.config.api_url);
         let resp = self
             .http
             .post(&url)
+            .header("x-qc-client-seq", "W.5.0")
             .form(&[
                 ("username", self.config.login.as_str()),
                 ("password", self.config.password.as_str()),
