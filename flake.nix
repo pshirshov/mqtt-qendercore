@@ -14,6 +14,8 @@
           pname = "qendercore-mqtt-adapter";
           version = "0.1.0";
           src = ./rust-mqtt-adapter;
+          nativeBuildInputs = [ pkgs.pkg-config ];
+          buildInputs = [ pkgs.aws-lc ];
           cargoLock = {
             lockFile = ./rust-mqtt-adapter/Cargo.lock;
           };
